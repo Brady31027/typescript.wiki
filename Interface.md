@@ -109,4 +109,82 @@
           let squareOptions = { colour: "red", width: 100 };
           let mySquare = createSquare(squareOptions);
   */
+```  
+  
+* Function Types
+```typescript
+  // use interface to describe a function signature
+  interface SearchFunc {
+    (source: string, subString: string): boolean;
+  }
+  let mySearch: SearchFunc;
+  mySearch = function(source: string, subString: string) {
+    let result = source.search(subString);
+    return result > -1;
+  }
+```
+  * For function type interfaces, the names of the parameters do not need to match
+```typescript
+  let mySearch: SearchFunc;
+  mySearch = function(src: string, sub: string): boolean {
+    let result = src.search(sub);
+    return result > -1;
+  }
+```
+  * Internally contextual inference can also be applied
+```typescript
+  let mySearch: SearchFunc;
+  mySearch = function(src, sub) { // src, sub will be inferred to interface SearchFunc
+    let result = src.search(sub);
+    return result > -1;
+  }
+```  
+  
+* Indexable Types
+  * Indexable types have an index signature that describes the types we can use to index into the object, along with the corresponding return types when indexing
+  * Two types of supported index signatures: <b>string</b> and <b>number</b>
+    * The type returned from a numeric indexer must be a subtype of the type returned from the string indexer
+```typescript
+  interface StringArray {
+    [index: number]: string;
+  }
+  let myArray: StringArray;
+  myArray = ["Bob", "Fred"];
+  let myStr: string = myArray[0];
+  /*
+     Above, we have a StringArray interface that has an index signature. 
+     This index signature states that when a StringArray is indexed with a number.
+     And it will return a string.
+  */
+```  
+```typescript
+  class Animal {
+    name: string;
+  }
+  class Dog extends Animal {
+    breed: string;
+  }
+  // Error: indexing with a 'string' will sometimes get you an Animal!
+  // Because: The type returned from a numeric indexer must be a subtype of the type returned from the string indexer
+  interface NotOkay {
+    [x: number]: Animal;
+    [x: string]: Dog;
+  }
+```
+  *  String index signatures are a powerful way to describe the “dictionary” pattern
+```typescript
+  interface NumberDictionary {
+    [index: string]: number;
+    length: number;    // ok, length is a number
+    name: string;      // error, the type of 'name' is not a subtype of the indexer
+    // workaround: [index: string]: any;
+  }
+```  
+  * Make index signatures readonly in order to prevent assignment to their indices
+```typescript
+  interface ReadonlyStringArray {
+    readonly [index: number]: string;
+  }
+  let myArray: ReadonlyStringArray = ["Alice", "Bob"];
+  myArray[2] = "Mallory"; // error!
 ```
