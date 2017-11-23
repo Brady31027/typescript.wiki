@@ -188,3 +188,56 @@
   let myArray: ReadonlyStringArray = ["Alice", "Bob"];
   myArray[2] = "Mallory"; // error!
 ```
+  
+* Extending Interfaces
+```typescript
+  interface Shape {
+    color: string;
+  }
+  interface Square extends Shape {
+    sideLength: number;
+  }
+
+  let square = <Square>{};
+  square.color = "blue";
+  square.sideLength = 10;
+```
+```typescript
+  interface Shape {
+    color: string;
+  }
+  interface PenStroke {
+    penWidth: number;
+  }
+  interface Square extends Shape, PenStroke {
+    sideLength: number;
+  }
+
+  let square = <Square>{};
+  square.color = "blue";
+  square.sideLength = 10;
+  square.penWidth = 5.0;
+```  
+  
+* Hybrid Types
+  * An object that works as a combination of some of the types
+  * E.g. An object that acts as both a function and an object, with additional properties 
+```typescript
+  interface Counter {
+    (start: number): string;
+    interval: number;
+    reset(): void;
+  }
+
+  function getCounter(): Counter {
+    let counter = <Counter>function (start: number) { };
+    counter.interval = 123;
+    counter.reset = function () { };
+    return counter;
+  }
+
+  let c = getCounter();
+  c(10);
+  c.reset();
+  c.interval = 5.0;
+```
