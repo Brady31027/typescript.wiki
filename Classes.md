@@ -146,6 +146,25 @@
 ```
   
 * Readonly modifier
+  * Readonly properties must be initialized at their declaration or in the constructor
+```typescript
+  class Octopus {
+    readonly name: string;
+    readonly numberOfLegs: number = 8;
+    constructor (theName: string) {
+        this.name = theName;
+    }
+  }
+  let dad = new Octopus("Man with the 8 strong legs");
+  dad.name = "Man with the 3-piece suit"; // error! name is readonly.
+```
+```typescript
+  class Octopus {
+    readonly numberOfLegs: number = 8;
+    constructor(readonly name: string) {
+    }
+  }
+```
 * Accessors
 * Static Properties
   *  Visible on the class itself rather than on the instances
