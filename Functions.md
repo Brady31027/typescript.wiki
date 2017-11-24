@@ -125,3 +125,139 @@
 
   alert("card: " + pickedCard.card + " of " + pickedCard.suit);
 ```
+* this Parameters
+```typescript
+  function f(this: void) {
+    // make sure `this` is unusable in this standalone function
+  }
+```
+```typescript
+  interface Card {
+    suit: string;
+    card: number;
+  }
+  interface Deck {
+    suits: string[];
+    cards: number[];
+    createCardPicker(this: Deck): () => Card;
+  }
+  let deck: Deck = {
+    suits: ["hearts", "spades", "clubs", "diamonds"],
+    cards: Array(52),
+    // NOTE: The function now explicitly specifies that its callee must be of type Deck
+    // TypeScript knows that createCardPicker expects to be called on a Deck object
+    // That means that this is of type Deck now, not any
+    createCardPicker: function(this: Deck) {
+        return () => {
+            let pickedCard = Math.floor(Math.random() * 52);
+            let pickedSuit = Math.floor(pickedCard / 13);
+
+            return {suit: this.suits[pickedSuit], card: pickedCard % 13};
+        }
+    }
+  }
+
+  let cardPicker = deck.createCardPicker();
+  let pickedCard = cardPicker();
+
+  alert("card: " + pickedCard.card + " of " + pickedCard.suit);
+```
+* this Parameters in Callbacks
+  * You can also run into errors with this in callbacks
+    * When you pass functions to a library that will later call them
+    * Because the library that calls your callback will call it like a normal function
+      * "this" will be undefined
+  * To fix the above error
+    * The library author needs to annotate the callback type with "this"
+    * Annotate your calling code with "this"
+```typescript
+  interface UIElement {
+    // library author needs to annotate the callback type with "this"
+    // this: void means that addClickListener expects onclick to be a function that does not require a this type
+    addClickListener(onclick: (this: void, e: Event) => void): void;
+  }
+```
+```typescript
+  // Annotate your calling code with "this"
+  class Handler {
+    info: string;
+    onClickBad(this: Handler, e: Event) {
+        // Oops, used this here. using this callback would crash at runtime
+        // We make it explicit that onClickBad must be called on an instance of Handler
+        // Then TypeScript will detect that addClickListener requires a function that has this: void
+        this.info = e.message;
+    }
+  }
+  let h = new Handler();
+  uiElement.addClickListener(h.onClickBad); // error!
+```  
+```typescript
+  class Handler {
+    info: string;
+    onClickGood(this: void, e: Event) {
+        // can't use this here because it's of type void!
+        console.log('clicked!');
+    }
+  }
+  let h = new Handler();
+  uiElement.addClickListener(h.onClickGood);
+```
+```typescript
+  class Handler {
+    info: string;
+    // if we want to use "this" for Handler, we have to use arrow function
+    // because arrow function doesn't capture "this"
+    onClickGood = (e: Event) => { this.info = e.message }
+  }
+```
+* Overloads
+```typescript
+  let suits = ["hearts", "spades", "clubs", "diamonds"];
+
+  function pickCard(x): any {
+    // Check to see if we're working with an object/array
+    // if so, they gave us the deck and we'll pick the card
+    if (typeof x == "object") {
+        let pickedCard = Math.floor(Math.random() * x.length);
+        return pickedCard;
+    }
+    // Otherwise just let them pick the card
+    else if (typeof x == "number") {
+        let pickedSuit = Math.floor(x / 13);
+        return { suit: suits[pickedSuit], card: x % 13 };
+    }
+  }
+
+  let myDeck = [{ suit: "diamonds", card: 2 }, { suit: "spades", card: 10 }, { suit: "hearts", card: 4 }];
+  let pickedCard1 = myDeck[pickCard(myDeck)];
+  alert("card: " + pickedCard1.card + " of " + pickedCard1.suit);
+
+  let pickedCard2 = pickCard(15);
+  alert("card: " + pickedCard2.card + " of " + pickedCard2.suit);
+```
+```typescript
+  let suits = ["hearts", "spades", "clubs", "diamonds"];
+
+  function pickCard(x: {suit: string; card: number; }[]): number;
+  function pickCard(x: number): {suit: string; card: number; };
+  function pickCard(x): any {
+    // Check to see if we're working with an object/array
+    // if so, they gave us the deck and we'll pick the card
+    if (typeof x == "object") {
+        let pickedCard = Math.floor(Math.random() * x.length);
+        return pickedCard;
+    }
+    // Otherwise just let them pick the card
+    else if (typeof x == "number") {
+        let pickedSuit = Math.floor(x / 13);
+        return { suit: suits[pickedSuit], card: x % 13 };
+    }
+  }
+
+  let myDeck = [{ suit: "diamonds", card: 2 }, { suit: "spades", card: 10 }, { suit: "hearts", card: 4 }];
+  let pickedCard1 = myDeck[pickCard(myDeck)];
+  alert("card: " + pickedCard1.card + " of " + pickedCard1.suit);
+
+  let pickedCard2 = pickCard(15);
+  alert("card: " + pickedCard2.card + " of " + pickedCard2.suit);
+```
