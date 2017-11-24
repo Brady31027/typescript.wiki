@@ -166,6 +166,46 @@
   }
 ```
 * Accessors
+  * TypeScript supports getters/setters as a way of intercepting accesses to a member of an object
+  * Accessors with a get and no set are automatically inferred to be readonly
+    * Without Setter/Getter
+```typescript
+  class Employee {
+    fullName: string;
+  }
+  let employee = new Employee();
+  employee.fullName = "Bob Smith";
+  if (employee.fullName) {
+    console.log(employee.fullName);
+  }
+```
+    * With Setter/Getter
+```typescript
+  let passcode = "secret passcode";
+
+  class Employee {
+    private _fullName: string;
+
+    get fullName(): string {
+        return this._fullName;
+    }
+
+    set fullName(newName: string) {
+        if (passcode && passcode == "secret passcode") {
+            this._fullName = newName;
+        }
+        else {
+            console.log("Error: Unauthorized update of employee!");
+        }
+    }
+  }
+
+  let employee = new Employee();
+  employee.fullName = "Bob Smith";
+  if (employee.fullName) {
+    console.log(employee.fullName);
+  }
+```
 * Static Properties
   *  Visible on the class itself rather than on the instances
 ```typescript
