@@ -86,21 +86,25 @@
   let deck = {
     suits: ["hearts", "spades", "clubs", "diamonds"],
     cards: Array(52),
+    // createCardPicker is a function that itself returns a function
     createCardPicker: function() {
         return function() {
             let pickedCard = Math.floor(Math.random() * 52);
             let pickedSuit = Math.floor(pickedCard / 13);
-
+            // following line will cause an error
+            // because "this" will be set to window instead of deck object
             return {suit: this.suits[pickedSuit], card: pickedCard % 13};
         }
     }
   }
-
+  // A top-level non-method syntax call like this will use "window" for "this"
   let cardPicker = deck.createCardPicker();
   let pickedCard = cardPicker();
 
   alert("card: " + pickedCard.card + " of " + pickedCard.suit);
 ```
+* To fix the error in the above example, we have to bound to the correct "this" before we return the function
+  *  Arrow functions capture the "this" where the function is created rather than where it is invoked
 ```typescript
   let deck = {
     suits: ["hearts", "spades", "clubs", "diamonds"],
