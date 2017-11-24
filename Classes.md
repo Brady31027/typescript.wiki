@@ -168,9 +168,9 @@
 * Accessors
   * TypeScript supports getters/setters as a way of intercepting accesses to a member of an object
   * Accessors with a get and no set are automatically inferred to be readonly
-    * Without Setter/Getter
 ```typescript
   class Employee {
+    // no setter/ getter
     fullName: string;
   }
   let employee = new Employee();
@@ -178,8 +178,7 @@
   if (employee.fullName) {
     console.log(employee.fullName);
   }
-```
-    * With Setter/Getter
+```    
 ```typescript
   let passcode = "secret passcode";
 
